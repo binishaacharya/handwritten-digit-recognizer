@@ -1,42 +1,30 @@
 from pathlib import Path
+from PIL import Image
 import streamlit as st
-from model import normalize, train
+from model import load
 
-st.set_page_config(page_title="Digit Studio", page_icon="✍️")
-st.caption("BINISHAACHARYA   /   HANDWRITING LAB")
-st.title("Digit Studio")
-st.write("Draw one digit from 0 to 9. Lift your finger or mouse to see the prediction.")
+st.set_page_config(page_title="Digit Recognizer", page_icon=Image.new("RGBA", (32, 32), (0, 0, 0, 0)), layout="wide")
+root = Path(__file__).resolve().parent
+st.markdown("""<style>
+.stApp {background:radial-gradient(ellipse at 48% 45%,#092538,transparent 68%),#030a13}
+header[data-testid="stHeader"] {display:none}
+.block-container {max-width:1250px;padding:3.6rem 1.2rem 1rem}
+</style>""", unsafe_allow_html=True)
 
-pad = st.components.v2.component(
-    "digit_pad",
-    html='<canvas width="112" height="112" aria-label="Draw a digit"></canvas><button>Clear drawing</button>',
-    css="""
-    canvas {display:block;width:100%;aspect-ratio:1;touch-action:none;
-            background:#162640;border-radius:18px;cursor:crosshair}
-    button {width:100%;margin-top:10px;border:none;padding:12px;border-radius:12px;
-            font:600 15px system-ui;color:#103c38;background:#b5f2de;cursor:pointer}
-    button:hover {background:#8de6ca}
-    """,
-    js=Path(__file__).with_name("pad.js").read_text(),
-)
-model, correct, total = st.cache_resource(train)()
-left, right = st.columns(2, gap="large")
-with left:
-    result = pad(key="ink", on_pixels_change=lambda: None)
-    pixels = getattr(result, "pixels", None)
-    row = normalize(pixels) if pixels else None
-with right:
-    if row is None:
-        st.subheader("Waiting for a digit")
-        st.write("Try a large, upright 3. Use Clear drawing before starting another digit.")
-    else:
-        scores = model.predict_proba(row)[0]
-        best = scores.argmax()
-        st.metric("Top prediction", str(model.classes_[best]))
-        for i in scores.argsort()[::-1][:3]:
-            st.progress(float(scores[i]), text=f"Digit {model.classes_[i]} · {scores[i]:.1%}")
-        st.caption("These are model estimates. Even a confident guess can be wrong.")
-        st.image(row.reshape(8, 8)/16, width=96, caption="Model input")
-st.divider()
-st.caption(f"Test accuracy · {correct}/{total} ({correct/total:.2%}) on held-out dataset images. "
-           "Freehand drawings may perform differently.")
+weights = load()
+studio = st.components.v2.component(
+    "wave_studio", css=(root/"studio.css").read_text()+" .summary b:empty{display:none} button:disabled{opacity:.45;cursor:default}@media(max-width:650px){#clear{left:80px!important}#predict{left:184px!important}}", js=(root/"pad.js").read_text(),
+    html="""
+    <main>
+      <div class="top"><h1>Digit Recognizer</h1></div>
+      <p>Draw a digit from 0 to 9 and press Predict to light up the network.</p>
+      <div class="stage">
+        <canvas width="2200" height="900" aria-label="Animated neural network with ten digit scores"></canvas>
+        <div id="pad" aria-label="Writing pad"></div>
+        <button id="clear" style="left:10%">↺ &nbsp; Clear</button>
+        <button id="predict" disabled style="position:absolute;left:23%;top:91%;transform:translate(-50%,-50%);height:8%;padding:0 12px;background:#65f5ff;color:#052134;font-weight:700">✦ Predict</button>
+      </div>
+      <div class="summary" aria-live="polite"><b></b><span>Draw on the left to begin</span></div>
+      <footer>BINISHAACHARYA &nbsp; / &nbsp; NEURAL NETWORK LAB</footer>
+    </main>""")
+studio(key="waves", data=[m.tolist() for m in weights])

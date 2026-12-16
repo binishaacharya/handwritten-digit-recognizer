@@ -1,10 +1,8 @@
-# Digit Studio
+# Digit Recognizer
 
-A handwriting experiment by **binishaacharya**. Draw a digit, inspect its 8 × 8 grayscale representation, and compare the top three class probabilities.
+Draw a digit on the left. Press **Predict** to update the hidden layer and all ten class probabilities. Clear resets the pad.
 
-## Run on macOS or Linux
-
-Tested with Python 3.13. From the project directory, run
+## Run locally
 
 ```sh
 python3 -m venv .venv
@@ -13,16 +11,12 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Draw a single digit with a mouse or touchscreen. Lift between strokes and use **Clear drawing** to start again. Try drawing the same number with different slants.
+The 28 × 28 dotted pad is a visual guide. The browser centers and resizes ink to 16 × 16, then applies the trained network weights locally. Dot brightness reflects ReLU activations in the 128-unit layer. Cyan and white waves illustrate selected connections. Their motion and stroke origins are decorative. The output bars show softmax estimates.
 
-## Model and evaluation
-
-The app trains an RBF support vector classifier on startup and caches it in memory. Run `python model.py` to reproduce the evaluation. A stratified split with seed 42 reserves 360 of 1,797 images for testing. The classifier correctly labeled 358 of 360 (99.44%). This measures performance on dataset images only. Freehand strokes may differ in shape and thickness.
-
-The canvas sends stroke opacity to the Streamlit server. Python crops, centers and downsamples the strokes to 64 intensity values. The app does not save drawings.
+The local weights in `studio-weights.npz` scored 8,167/8,400 correct (97.23%) on a stratified 20% test split with seed 42. Freehand accuracy can differ.
 
 ## Credits
 
-Training data comes from [scikit-learn’s digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html), derived from the UCI Optical Recognition of Handwritten Digits dataset by E. Alpaydin and C. Kaynak.
+Project by binishaacharya. Training uses the local 42,000-row training CSV from gravityonmars/digit-recognizer. Retraining with `python model.py` requires `../digit-recognizer/train.csv`. The CSV is not included.
 
-Inspired by [gravityonmars/digit-recognizer](https://github.com/gravityonmars/digit-recognizer). This independent implementation uses its own code and training pipeline. No original repository files are redistributed.
+Inspired by [gravityonmars/digit-recognizer](https://github.com/gravityonmars/digit-recognizer) and Muhammad Ahmad’s neural network visualizer. 
