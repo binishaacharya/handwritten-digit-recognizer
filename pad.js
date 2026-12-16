@@ -105,7 +105,7 @@ export default function({parentElement,data}) {
     text("Writing pad",180,37,19,white);
     text("Hidden layer  ·  128",578,37,18,white);
     text("Output  ·  10",932,37,18,white);
-    c.beginPath();c.roundRect(30,72,300,300,18);c.fillStyle="#04101d";c.fill();
+    c.beginPath();c.roundRect(30,72,300,300,18);c.fillStyle="#000";c.fill();
     c.strokeStyle="#236078";c.lineWidth=1;c.stroke();
     for(let i=0;i<28;i++)for(let j=0;j<28;j++)dot(45+10*i,87+10*j,1.25,"#19364b");
     if(!paths.length)text("Draw here",180,222,21,"#7595a9");
@@ -113,7 +113,6 @@ export default function({parentElement,data}) {
     const pts=paths.flat(), peak=Math.max(.001,...h);
     const order=h.map((_,i)=>i).sort((i,j)=>h[j]-h[i]);
     if(best>=0){
-    c.globalCompositeOperation="lighter";
     for(let k=0;k<128;k++){
       const i=best<0?(k*37)%128:order[k],p=pts[Math.floor(pts.length*k/128)];
       const from=p?[30+p[0],72+p[1]]:[330,222+55*Math.sin(k*.7)];
@@ -126,7 +125,6 @@ export default function({parentElement,data}) {
         wave(node(i),output(j),j*47+k+128,.05+scores[j]*.86);
       }
     }
-    c.globalCompositeOperation="source-over";
     }
     c.save();
     if(best>=0){
@@ -139,13 +137,11 @@ export default function({parentElement,data}) {
     c.restore();
     for(let i=0;i<128;i++){
       const z=h[i]/peak*ease((clock-.74-(i%8)*.018)/.32);
-      if(z>.4){c.shadowBlur=18;c.shadowColor=cyan}
       dot(...node(i),3.7+z*2.5,z>.65?white:z>.2?cyan:"#28485e");c.shadowBlur=0;
     }
     for(let j=0;j<10;j++){
       const [x,y]=output(j),win=best===j && clock>=2;
       current[j]=scores[j]*ease((clock-1.78)/.22);
-      if(win){c.shadowBlur=24;c.shadowColor=cyan}
       dot(x,y,win?15:13,win?cyan:"#1d3549");c.shadowBlur=0;
       text(j,x,y,15,win?"#031521":white);
       c.fillStyle="#173043";c.fillRect(868,y-3,128,6);

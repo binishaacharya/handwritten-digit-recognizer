@@ -6,7 +6,7 @@ from model import load
 st.set_page_config(page_title="Digit Recognizer", page_icon=Image.new("RGBA", (32, 32), (0, 0, 0, 0)), layout="wide")
 root = Path(__file__).resolve().parent
 st.markdown("""<style>
-.stApp {background:radial-gradient(ellipse at 48% 45%,#092538,transparent 68%),#030a13}
+html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"] {background:#000}
 header[data-testid="stHeader"] {display:none}
 .block-container {max-width:1250px;padding:3.6rem 1.2rem 1rem}
 </style>""", unsafe_allow_html=True)
@@ -22,7 +22,7 @@ studio = st.components.v2.component(
         <canvas width="2200" height="900" aria-label="Animated neural network with ten digit scores"></canvas>
         <div id="pad" aria-label="Writing pad"></div>
         <button id="clear" style="left:10%">↺ &nbsp; Clear</button>
-        <button id="predict" disabled style="position:absolute;left:23%;top:91%;transform:translate(-50%,-50%);height:8%;padding:0 12px;background:#65f5ff;color:#052134;font-weight:700">✦ Predict</button>
+        <button id="predict" disabled style="position:absolute;left:23%;top:91%;transform:translate(-50%,-50%);height:8%;padding:0 12px;background:#000;color:#bafaff;border-color:#56efff;font-weight:700">✦ Predict</button>
       </div>
       <div class="summary" aria-live="polite"><b></b><span>Draw on the left to begin</span></div>
       <footer>BINISHAACHARYA &nbsp; / &nbsp; NEURAL NETWORK LAB</footer>
