@@ -18,5 +18,3 @@ The local weights in `studio-weights.npz` scored 8,167/8,400 correct (97.23%) on
 ## Credits
 
 Project by binishaacharya. Training uses the local 42,000-row training CSV from gravityonmars/digit-recognizer. Retraining with `python model.py` requires `../digit-recognizer/train.csv`. The CSV is not included.
-
-Inspired by [gravityonmars/digit-recognizer](https://github.com/gravityonmars/digit-recognizer) and Muhammad Ahmad’s neural network visualizer. 
